@@ -17,20 +17,26 @@ Labels: `sustained_rise`, `step_stable`, `spike_recovery`, `no_change`,
 `insufficient_data` (rules A/B/C from the brief, implemented as written).
 
 Everything runs in the log10 domain: floor/inactive detection, a
-both-sides glitch filter, bimodal-gap baseline levels, spike detection
-(elevation + observed recovery), rise-vs-step discrimination, and onset as
+glitch filter with a global-support rescue (recurring operating levels
+survive; one-off glitches are removed), bimodal-gap baseline levels,
+spike detection with a time-aware break (a gap inside a spike does not
+stretch the run), and an O(N) prefix-sum hinge/step fit for rise/step
+discrimination and onset (a linearity gate keeps the hinge onset honest
+on curved rises). Onset is the hinge t0 when the fit is linear, otherwise
 the first reading clearing baseline + max(0.06, 1.5σ), confirmed by the
 median of the next 7 days.
 
 ## Results
 
 - **8/8 dev examples pass** with the kit checker (dev-1..dev-8).
+- Slow-rise onset: within ±1.5 days on a 5-seed 80-day 8× synthetic
+  regression (true onset 40); step onsets within ~0.05 days on dev-4/6.
 - Deterministic: two runs write byte-identical output.
-- A synthetic 30,000-element series runs in ~330 ms (cap 1.2 s).
+- A synthetic 30,000-element series runs in ~0.35 s (cap 1.2 s).
 
 ## Files
 
-- `main.py` — the classifier (13,733 B, stdlib only)
+- `main.py` — the classifier (23,145 B, stdlib only)
 - `LICENSE` — MIT
 
 Built with Muse. Referral: [m1cjq5ww](https://make.fun/r/m1cjq5ww)
